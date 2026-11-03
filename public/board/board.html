@@ -1,121 +1,83 @@
 <!doctype html>
-<html lang="en-GB" data-theme="dark">
+<html lang="en-GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="color-scheme" content="dark light">
-  <title>Ironwatch incident desk</title>
+  <title>Ironwatch duty desk</title>
   <link rel="icon" href="/board/assets/logo.svg" type="image/svg+xml">
-  <script>
-    // Apply the saved theme before first paint so the page never flashes the wrong colours.
-    try { var th = localStorage.getItem("iw_theme"); if (th === "light" || th === "dark") document.documentElement.dataset.theme = th; } catch (e) {}
-  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,300..900;1,400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/board/assets/board.css">
 </head>
 <body>
-  <a class="skip" href="#view">Skip to content</a>
-  <div class="app">
-    <aside class="side" aria-label="Desk navigation">
-      <a class="brand" href="#/overview" aria-label="Ironwatch, overview">
-        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg>
-        <span class="brand-text">
-          <span class="wordmark">IRONWATCH</span>
-          <span class="brand-sub">Security operations desk</span>
-        </span>
-      </a>
+  <a class="skip" href="#work">Skip to the queue</a>
 
-      <nav class="nav" aria-label="Desk">
-        <p class="nav-label">Workspace</p>
-        <a href="#/overview" data-nav="overview"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg><span>Overview</span><b class="count" id="n-waiting"></b></a>
-        <a href="#/tickets" data-nav="tickets"><svg class="ico" aria-hidden="true"><use href="#i-ticket"/></svg><span>Ticket queue</span><b class="count" id="n-open"></b></a>
-        <a href="#/calls" data-nav="calls"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg><span>Call log</span><b class="count" id="n-calls"></b></a>
-        <a href="#/incidents" data-nav="incidents"><svg class="ico" aria-hidden="true"><use href="#i-radar"/></svg><span>Major incidents</span><b class="count" id="n-incidents"></b></a>
-
-        <p class="nav-label">Views</p>
-        <div id="side-views"></div>
-      </nav>
-
-      <div class="side-foot">
-        <button class="who" type="button" id="who-btn" title="Change the name shown on your notes">
-          <span class="avatar" id="avatar" aria-hidden="true">IH</span>
-          <span class="who-text"><span id="who">Connecting</span><span class="who-sub" id="session">Demo desk</span></span>
-        </button>
-        <div class="side-tools">
-          <button class="icon-btn" type="button" id="theme-btn" title="Switch light or dark theme" aria-label="Switch theme"><svg class="ico" aria-hidden="true"><use href="#i-contrast"/></svg></button>
-          <button class="icon-btn" type="button" id="sound-btn" title="New-ticket chime" aria-label="New-ticket chime" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-bell-off"/></svg></button>
-          <button class="icon-btn" type="button" id="keys-btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg class="ico" aria-hidden="true"><use href="#i-keyboard"/></svg></button>
-          <form method="post" action="/board/logout" id="signout"><button class="icon-btn" type="submit" title="Sign out" aria-label="Sign out"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg></button></form>
-        </div>
-      </div>
-    </aside>
-
-    <div class="main">
-      <header class="topbar">
-        <div class="crumbs">
-          <span class="crumb-root">Desk</span>
-          <svg class="ico ico-sm" aria-hidden="true"><use href="#i-chevron"/></svg>
-          <h1 class="page-title" id="page-title">Overview</h1>
-        </div>
-        <button class="search-trigger" type="button" id="search-btn" aria-label="Search tickets and commands">
-          <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
-          <span>Search tickets, callers, commands</span>
-          <kbd>Ctrl K</kbd>
-        </button>
-        <div class="top-right">
-          <span class="posture" id="posture" data-level="normal"><i aria-hidden="true"></i><span id="posture-text">Normal</span></span>
-          <span class="live" id="live" aria-live="polite"><span class="live-dot" aria-hidden="true"></span><span id="live-text">Connecting</span></span>
-          <span class="clock-uk" id="clock-uk" title="UK time">--:--</span>
-        </div>
-      </header>
-      <div id="banner"></div>
-      <main id="view" tabindex="-1"></main>
+  <header class="bar">
+    <a class="brand" href="#/queue" aria-label="Ironwatch duty desk, queue">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#mark"/></svg>
+      <span class="brand-name">Ironwatch</span>
+      <span class="brand-desk">Duty desk</span>
+    </a>
+    <nav class="tabs" aria-label="Desk">
+      <a href="#/queue" data-nav="queue">Queue <b class="tab-n" id="n-queue"></b></a>
+      <a href="#/calls" data-nav="calls">Calls <b class="tab-n" id="n-calls"></b></a>
+      <a href="#/incidents" data-nav="incidents">Incidents <b class="tab-n" id="n-incidents"></b></a>
+    </nav>
+    <div class="bar-end">
+      <button class="live" id="live" type="button" aria-pressed="false" title="Pause or resume live updates (P)">
+        <span class="live-lamp" aria-hidden="true"></span><span id="live-text">Connecting</span>
+      </button>
+      <button class="handler" id="handler" type="button" title="Change the name on your notes">
+        <span class="handler-initials" id="handler-initials" aria-hidden="true">IH</span>
+        <span class="handler-name" id="handler-name">Incident handler</span>
+      </button>
+      <button class="keys-btn" id="keys-btn" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
     </div>
-  </div>
+  </header>
 
-  <div class="toasts" id="toasts" aria-live="assertive"></div>
-  <div id="overlay"></div>
+  <p class="arrival" id="arrival" role="status" aria-live="polite" hidden></p>
 
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="mark" viewBox="0 0 64 64">
-      <path d="M32 4l24 9v17c0 15-10 25-24 30C18 55 8 45 8 30V13z" fill="#1B2433" stroke="#3A4A63" stroke-width="2"/>
-      <path d="M17 31c4.5-6 9.5-9 15-9s10.5 3 15 9c-4.5 6-9.5 9-15 9s-10.5-3-15-9z" fill="#0B0F16" stroke="#56698A" stroke-width="2"/>
-      <circle cx="32" cy="31" r="5" fill="#F2B135"/>
-      <circle cx="32" cy="31" r="1.8" fill="#0B0F16"/>
+  <main id="work" tabindex="-1"></main>
+
+  <dialog class="sheet" id="name-sheet" aria-labelledby="name-title">
+    <form method="dialog" id="name-form">
+      <h2 id="name-title">Who's on watch?</h2>
+      <p>Your name goes on every note and status change you make.</p>
+      <label for="name-input">Your name</label>
+      <input id="name-input" maxlength="40" autocomplete="name">
+      <div class="sheet-actions">
+        <button class="btn" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn btn-go" value="save">Save name</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="keys-sheet" aria-labelledby="keys-title">
+    <h2 id="keys-title">Keyboard shortcuts</h2>
+    <dl class="keys">
+      <dt><kbd>J</kbd> <kbd>K</kbd></dt><dd>Next or previous ticket</dd>
+      <dt><kbd>Enter</kbd></dt><dd>Open the highlighted ticket</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close the ticket</dd>
+      <dt><kbd>/</kbd></dt><dd>Search the queue</dd>
+      <dt><kbd>S</kbd></dt><dd>Start work on the open ticket</dd>
+      <dt><kbd>E</kbd></dt><dd>Escalate the open ticket</dd>
+      <dt><kbd>R</kbd></dt><dd>Mark the open ticket resolved</dd>
+      <dt><kbd>N</kbd></dt><dd>Write a note</dd>
+      <dt><kbd>P</kbd></dt><dd>Pause or resume live updates</dd>
+      <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Queue, calls, incidents</dd>
+    </dl>
+    <form method="dialog" class="sheet-actions"><button class="btn">Close</button></form>
+  </dialog>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="mark" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M16 16V6.5" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+      <path d="M16 16l6.2 3.6" stroke="#E3B341" stroke-width="3" stroke-linecap="square"/>
+      <circle cx="16" cy="16" r="2.4" fill="currentColor"/>
     </symbol>
-    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3.5 7h17v3a2 2 0 0 0 0 4v3h-17v-3a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14.5 7.5v9" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2"/></symbol>
-    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2 1.5a11 11 0 0 0 5.5 5.5L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 12l6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-shield-ok" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-shield-q" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.2" r="1.1" fill="currentColor"/></symbol>
-    <symbol id="i-shield-x" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.1" fill="currentColor"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4.5" y="8" width="15" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4.5V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="3.8" r="1.2" fill="currentColor"/><circle cx="9.3" cy="13.2" r="1.3" fill="currentColor"/><circle cx="14.7" cy="13.2" r="1.3" fill="currentColor"/></symbol>
-    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4.5h14v11l-4.5 4.5H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 9h7M8.5 12.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-flow" viewBox="0 0 24 24"><path d="M4 12h5l2-5 3 10 2-5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4.5 20.5V5l9-1.5v17M13.5 9h6v11.5M3 20.5h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 8h2M8 11.5h2M8 15h2M16.5 12.5h.5M16.5 16h.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></symbol>
-    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-    <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 9.5-4.9M18 11v5.5l1.5 1.5h-15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 9.5h.5M9.5 9.5h.5M13 9.5h.5M16.5 9.5h1M7.5 14.5h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H14M10 12h10m-3.5-3.5L20 12l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
   </svg>
 
   <script src="/board/assets/board.js"></script>

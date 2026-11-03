@@ -1,69 +1,45 @@
 <!doctype html>
-<html lang="en-GB" data-theme="dark">
+<html lang="en-GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="color-scheme" content="dark light">
-  <title>Sign in · Ironwatch</title>
+  <title>Sign in, Ironwatch duty desk</title>
   <link rel="icon" href="/board/assets/logo.svg" type="image/svg+xml">
-  <script>
-    try { var th = localStorage.getItem("iw_theme"); if (th === "light" || th === "dark") document.documentElement.dataset.theme = th; } catch (e) {}
-  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300..900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/board/assets/board.css">
 </head>
 <body class="login-page">
-  <div class="login">
-    <section class="login-brand">
-      <div>
-        <div style="display:flex;align-items:center;gap:12px">
-          <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg>
-          <span class="wordmark">IRONWATCH</span>
-        </div>
-        <h1>Security operations desk</h1>
-        <p>Every call Aggie takes lands here, verified, triaged and ticketed before a handler picks it up.</p>
-      </div>
-      <div class="login-facts">
-        <span><svg class="ico" aria-hidden="true"><use href="#i-shield-ok"/></svg>Caller identity checked on every call</span>
-        <span><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>Response targets tracked from the first ring</span>
-        <span><svg class="ico" aria-hidden="true"><use href="#i-radar"/></svg>Outbreaks detected automatically</span>
-      </div>
-    </section>
-
-    <form class="login-form" method="post" action="/board/login">
-      <div>
-        <h2>Sign in</h2>
-        <p class="muted" style="margin-top:4px">For Ironwatch incident handlers. Sign-ins and ticket changes are recorded.</p>
-      </div>
+  <header class="bar">
+    <span class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#mark"/></svg>
+      <span class="brand-name">Ironwatch</span>
+      <span class="brand-desk">Duty desk</span>
+    </span>
+  </header>
+  <main class="login">
+    <form method="post" action="/board/login">
+      <h1>Sign in to the duty desk</h1>
+      <p>For Ironwatch incident handlers. Every note and status change is recorded against your name.</p>
       <p class="form-error" id="err" role="alert" hidden></p>
       <p class="form-ok" id="ok" role="status" hidden></p>
-      <div class="field">
-        <label for="name">Your name</label>
-        <input class="input" id="name" name="name" type="text" autocomplete="name" maxlength="40" placeholder="Shown on notes you add">
-      </div>
-      <div class="field">
-        <label for="password">Desk password</label>
-        <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
-      </div>
-      <button class="btn btn-primary" type="submit">Sign in</button>
+      <label for="name">Your name</label>
+      <input id="name" name="name" type="text" autocomplete="name" maxlength="40">
+      <label for="password">Desk password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="btn btn-go" type="submit">Sign in</button>
     </form>
-  </div>
-
+  </main>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="mark" viewBox="0 0 64 64">
-      <path d="M32 4l24 9v17c0 15-10 25-24 30C18 55 8 45 8 30V13z" fill="#1B2433" stroke="#3A4A63" stroke-width="2"/>
-      <path d="M17 31c4.5-6 9.5-9 15-9s10.5 3 15 9c-4.5 6-9.5 9-15 9s-10.5-3-15-9z" fill="#0B0F16" stroke="#56698A" stroke-width="2"/>
-      <circle cx="32" cy="31" r="5" fill="#F2B135"/>
-      <circle cx="32" cy="31" r="1.8" fill="#0B0F16"/>
+    <symbol id="mark" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M16 16V6.5" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+      <path d="M16 16l6.2 3.6" stroke="#E3B341" stroke-width="3" stroke-linecap="square"/>
+      <circle cx="16" cy="16" r="2.4" fill="currentColor"/>
     </symbol>
-    <symbol id="i-shield-ok" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 12l6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   </svg>
-
   <script>
     var q = new URLSearchParams(location.search);
     var err = document.getElementById("err"), ok = document.getElementById("ok");

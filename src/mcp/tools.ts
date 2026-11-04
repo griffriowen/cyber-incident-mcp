@@ -19,6 +19,8 @@ import {
   matchKnownIncidents,
   detectOutbreak,
   saveCallLog,
+  updateTicket,
+  getCallLog,
   spokenRef,
 } from "../store/ticketStore.js";
 import type { Customer, ToolError } from "../types/incident.types.js";
@@ -35,6 +37,20 @@ const CATEGORIES = [
 ] as const;
 
 const SEVERITIES = ["P1", "P2", "P3", "P4"] as const;
+
+/**
+ * The MCP only ever receives what Aggie captures on the call; it cannot read storm.
+ * Treat blanks and unfilled template placeholders such as "{call_id}" as missing.
+ */
+function clean(v: string | undefined | null): string | undefined {
+  const t = typeof v === "string" ? v.trim() : "";
+  return !t || /[{}]/.test(t) ? undefined : t;
+}
+
+/** Our own call reference, used when no call ID is supplied. */
+function newCallId(): string {
+  return "AGG-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+}
 
 function ok(payload: Record<string, unknown>): CallToolResult {
   return { content: [{ type: "text", text: JSON.stringify(payload) }] };
@@ -91,6 +107,7 @@ export function registerTools(server: McpServer): void {
       },
     },
     safe(({ caller_name, organisation, caller_phone, customer_id }: { caller_name?: string; organisation?: string; caller_phone?: string; customer_id?: string }) => {
+      caller_phone = clean(caller_phone);
       const phone = normalisePhone(caller_phone) ? caller_phone : undefined;
       if (!caller_name && !organisation && !phone && !customer_id) {
         return fail("missing_input", "Provide caller_name and organisation (and caller_phone if you have it).");
@@ -167,7 +184,7 @@ export function registerTools(server: McpServer): void {
         caller_name: z.string(),
         caller_phone: z.string().optional(),
         customer_id: z.string().optional(),
-        call_id: z.string().optional().describe("storm @ID for this call, so FLOW can find the ticket later"),
+        call_id: z.string().optional().describe("Optional. Leave out unless you were given a call ID; the server makes its own"),
         organisation: z.string().optional(),
         category: z.enum(CATEGORIES),
         affected_system: z.string(),
@@ -192,6 +209,8 @@ export function registerTools(server: McpServer): void {
       severity?: (typeof SEVERITIES)[number];
       linked_incident_ref?: string;
     }) => {
+      args.call_id = clean(args.call_id);
+      args.caller_phone = clean(args.caller_phone);
       if (args.call_id) {
         const existing = getTicketByCallId(args.call_id);
         if (existing) {
@@ -206,7 +225,7 @@ export function registerTools(server: McpServer): void {
       const customer = findCustomerById(args.customer_id) ?? findCustomerByPhone(args.caller_phone) ?? findCustomerByName(args.caller_name, args.organisation);
       const ticket = createTicket(
         {
-          call_id: args.call_id ?? null,
+          call_id: args.call_id ?? newCallId(),
           customer_id: customer?.customer_id ?? args.customer_id ?? null,
           caller_name: args.caller_name,
           caller_phone: args.caller_phone ?? customer?.phone ?? null,
@@ -253,9 +272,9 @@ export function registerTools(server: McpServer): void {
     {
       title: "Log the call",
       description:
-        "Save the outcome of this call. Call this ONCE, just before every handover, on every call, including failed verification and status checks. FLOW reads it back by call_id to update the CKS record.",
+        "Save the outcome of this call. Call this ONCE, just before every handover, on every call, including failed verification and status checks. Include ticket_ref when this call raised or discussed a ticket, so the call shows on that ticket.",
       inputSchema: {
-        call_id: z.string().describe("storm @ID for this call"),
+        call_id: z.string().optional().describe("Optional. Leave out unless you were given a call ID"),
         caller_phone: z.string().optional(),
         caller_name: z.string().optional(),
         organisation: z.string().optional(),
@@ -269,7 +288,7 @@ export function registerTools(server: McpServer): void {
       },
     },
     safe((args: {
-      call_id: string;
+      call_id?: string;
       caller_phone?: string;
       caller_name?: string;
       organisation?: string;
@@ -281,14 +300,20 @@ export function registerTools(server: McpServer): void {
       summary: string;
       notes?: string;
     }) => {
-      let ticketRef = args.ticket_ref ?? getTicketByCallId(args.call_id)?.ticket_ref ?? null;
-      if (ticketRef && !getTicketByRef(ticketRef)) {
+      const givenId = clean(args.call_id);
+      let ticketRef = clean(args.ticket_ref) ?? (givenId ? getTicketByCallId(givenId)?.ticket_ref : undefined) ?? null;
+      const ticket = ticketRef ? getTicketByRef(ticketRef) : null;
+      if (ticketRef && !ticket) {
         return fail("unknown_ticket_ref", `${ticketRef} does not exist. Only use a reference returned by create_ticket or get_ticket_status.`);
       }
-      if (ticketRef) ticketRef = getTicketByRef(ticketRef)!.ticket_ref;
+      if (ticket) ticketRef = ticket.ticket_ref;
+      // No call ID from storm: reuse the ID create_ticket made for this ticket if this call
+      // has not been logged yet (the call that raised it); otherwise make a fresh one, so a
+      // caller ringing back never overwrites the original call's log.
+      const callId = givenId ?? (ticket?.call_id && !getCallLog(ticket.call_id) ? ticket.call_id : newCallId());
       const log = saveCallLog({
-        call_id: args.call_id,
-        caller_phone: args.caller_phone ?? null,
+        call_id: callId,
+        caller_phone: clean(args.caller_phone) ?? null,
         caller_name: args.caller_name ?? null,
         organisation: args.organisation ?? null,
         verification_status: args.verification_status,
@@ -317,6 +342,8 @@ export function registerTools(server: McpServer): void {
       },
     },
     safe(({ ticket_ref, caller_name, organisation, caller_phone }: { ticket_ref?: string; caller_name?: string; organisation?: string; caller_phone?: string }) => {
+      caller_phone = clean(caller_phone);
+      ticket_ref = clean(ticket_ref);
       if (ticket_ref) {
         const t = getTicketByRef(ticket_ref);
         if (!t) {
@@ -350,6 +377,41 @@ export function registerTools(server: McpServer): void {
         });
       }
       return fail("missing_input", "Provide ticket_ref, or the caller_name and organisation.");
+    }),
+  );
+
+  server.registerTool(
+    "add_ticket_update",
+    {
+      title: "Add an update to a ticket",
+      description:
+        "Add what the caller has just told you to an existing ticket, so the incident handler sees it on the ticket straight away. Use for a caller ringing back with new information, or to record that the caller says the issue is fixed.",
+      inputSchema: {
+        ticket_ref: z.string().describe("A reference returned by create_ticket or get_ticket_status in this call, e.g. SEC-240981"),
+        update: z.string().describe("One to three plain sentences: what the caller has told you"),
+        caller_says_resolved: z.boolean().optional().describe("True only if the caller says the issue is fully fixed"),
+      },
+    },
+    safe(({ ticket_ref, update, caller_says_resolved }: { ticket_ref: string; update: string; caller_says_resolved?: boolean }) => {
+      const t = getTicketByRef(clean(ticket_ref) ?? "");
+      if (!t) {
+        return fail("unknown_ticket_ref", `${ticket_ref} does not exist. Only use a reference returned by create_ticket or get_ticket_status.`);
+      }
+      const text = update?.trim();
+      if (!text) return fail("missing_input", "Provide the update in one to three sentences.");
+      const reopen = t.status === "resolved" || t.status === "closed";
+      const updated = updateTicket(t.ticket_ref, {
+        note: "Update from caller: " + text + (caller_says_resolved ? " The caller says the issue is now fixed." : ""),
+        status: reopen && !caller_says_resolved ? "in_progress" : undefined,
+        author: "Aggie",
+      })!;
+      return ok({
+        updated: true,
+        ticket_ref: updated.ticket_ref,
+        status: updated.status,
+        reopened: reopen && !caller_says_resolved,
+        speak: `Thanks, I've added that to ticket ${spokenRef(updated.ticket_ref)} so the team can see it straight away.`,
+      });
     }),
   );
 }

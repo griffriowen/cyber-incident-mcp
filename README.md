@@ -27,7 +27,11 @@ npm test                  # in a second terminal, exercises every tool
 | `identify_caller` | Start of the call, to greet by name and spot open tickets |
 | `check_known_incidents` | Once the issue is roughly understood, before raising a ticket |
 | `create_ticket` | Once name, category, affected system and description are known. Pass `call_id` (@ID) so FLOW can find the ticket afterwards |
-| `get_ticket_status` | Caller ringing back about an existing ticket |
+| `get_ticket_status` | Caller ringing back about an existing ticket (by reference, or name and organisation) |
+| `add_ticket_update` | Caller ringing back with new information; adds it to the ticket for the handler |
+| `log_call` | Once before every handover; include `ticket_ref` so the call shows on the ticket |
+
+The MCP only knows what Aggie captures on the call. It cannot read storm (no CLI, DDI or call ID). `call_id` is optional everywhere: the server makes its own (`AGG-...`) and ignores unfilled placeholders such as `{call_id}`.
 
 Every tool returns a `speak` field: a ready-made sentence the bMA can say. Ticket references come back spelt out (`S E C 2 4 0 9 8 2`) so text to speech reads them clearly. Errors come back as `{ "error": true, "code", "message" }` rather than throwing.
 

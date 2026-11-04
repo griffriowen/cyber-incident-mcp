@@ -47,8 +47,8 @@ try {
   await client.connect(new StreamableHTTPClientTransport(new URL(`${BASE}/mcp/${KEY}`)));
   check("MCP", "Connect and initialise", true);
   const tools = (await client.listTools()).tools.map((t) => t.name).sort();
-  const expected = ["check_known_incidents", "create_ticket", "get_ticket_status", "identify_caller", "log_call"];
-  check("MCP", "All 5 tools listed", JSON.stringify(tools) === JSON.stringify(expected), tools.join(", "));
+  const expected = ["add_ticket_update", "check_known_incidents", "create_ticket", "get_ticket_status", "identify_caller", "log_call"];
+  check("MCP", "All 6 tools listed", JSON.stringify(tools) === JSON.stringify(expected), tools.join(", "));
 
   // ---------- Read-only tool behaviour ----------
   const james = await tool("identify_caller", { caller_phone: "07590 412370" });
@@ -108,6 +108,19 @@ try {
     check("FLOW endpoint", "Unknown call returns found:false with every field present", none.body.found === false && "severity" in none.body);
     const again = await tool("identify_caller", { caller_phone: "07700900103" });
     check("Memory", "Caller's earlier call is remembered", (again.data.recent_calls ?? []).some((c: any) => c.ticket_ref === p1.data.ticket.ticket_ref));
+
+    // ---------- Nothing from storm: no call ID, placeholders, ringing back ----------
+    const bare = await tool("create_ticket", { call_id: "{call_id}", caller_phone: "{caller_number}", caller_name: "Dana Holt", organisation: "Westfield Surgery", category: "malware", affected_system: "reception PC", description: "Pop-ups after a download." });
+    check("No storm data", "Ticket raised with no call ID or number", !bare.error && /^AGG-/.test(bare.data.ticket.call_id) && bare.data.ticket.caller_phone === null, bare.data.ticket?.call_id);
+    const bareLog = await tool("log_call", { verification_status: "Unverified", call_reason: "new_incident", ticket_ref: bare.data.ticket.ticket_ref, transfer_priority: "Standard", summary: "Test call with no call ID." });
+    check("No storm data", "Call logged with no call ID and joined to its ticket", bareLog.data.logged && bareLog.data.ticket_ref === bare.data.ticket.ticket_ref && bareLog.data.call_id === bare.data.ticket.call_id);
+    const back = await tool("log_call", { verification_status: "Verified", call_reason: "existing_ticket", ticket_ref: bare.data.ticket.ticket_ref, transfer_priority: "Standard", summary: "Caller rang back." });
+    check("No storm data", "Ringing back adds a second call without overwriting the first", back.data.logged && back.data.call_id !== bareLog.data.call_id);
+    const upd = await tool("add_ticket_update", { ticket_ref: bare.data.ticket.ticket_ref, update: "It has spread to a second PC." });
+    check("add_ticket_update", "Adds the caller's update to the ticket", upd.data.updated === true && /S E C/.test(upd.data.speak));
+    const seen = await tool("get_ticket_status", { ticket_ref: bare.data.ticket.ticket_ref });
+    check("add_ticket_update", "Update is saved on the ticket", (seen.data.ticket.notes ?? []).some((n: any) => /second PC/.test(n.text) && n.author === "Aggie"));
+    check("add_ticket_update", "Invented reference is rejected", (await tool("add_ticket_update", { ticket_ref: "SEC-1", update: "x" })).error);
 
     // ---------- Outbreak detection ----------
     const sys = `Payroll${run}`; // unique system so earlier runs don't interfere

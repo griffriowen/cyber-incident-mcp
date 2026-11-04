@@ -57,7 +57,7 @@
   var fDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: TZ });
   function ms(iso) { return new Date(iso).getTime(); }
   function sameDay(d) { return new Date().toDateString() === d.toDateString(); }
-  function when(iso) { if (!iso) return "Unknown"; var d = new Date(iso); if (isNaN(d)) return iso; return sameDay(d) ? fTime.format(d) : fDay.format(d) + ", " + fTime.format(d); }
+  function when(iso) { if (!iso) return "Unknown"; var uk = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ ,T]+(\d{1,2}):(\d{2}))?$/.exec(String(iso).trim()); var d = uk ? new Date(+uk[3], uk[2] - 1, +uk[1], +(uk[4] || 0), +(uk[5] || 0)) : new Date(iso); if (isNaN(d)) return iso; return sameDay(d) ? fTime.format(d) : fDay.format(d) + ", " + fTime.format(d); }
   function short(iso) { var d = new Date(iso); return isNaN(d) ? "" : sameDay(d) ? fTime.format(d) : fDay.format(d); }
   function dur(m) { m = Math.max(0, Math.round(m)); if (m < 60) return m + "m"; var h = Math.floor(m / 60); if (h < 48) return h + "h " + String(m % 60).padStart(2, "0") + "m"; return Math.floor(h / 24) + "d"; }
   function isOpen(t) { return OPEN.indexOf(t.status) !== -1; }

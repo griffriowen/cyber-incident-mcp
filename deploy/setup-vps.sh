@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time setup of the cyber incident MCP server on a fresh Ubuntu 22.04/24.04 VPS.
+# One-time setup of the Store Service Desk MCP server on a fresh Ubuntu 22.04/24.04 VPS.
 #
 # Before running:
 #   1. Point your domain's DNS A record (e.g. mcp.yourdomain.co.uk) at this server's IP.
@@ -62,10 +62,8 @@ id -u "$SERVICE_USER" >/dev/null 2>&1 || useradd --system --home "$APP_DIR" --sh
 mkdir -p "$APP_DIR" "$DATA_DIR"
 rsync -a --delete --exclude node_modules --exclude dist --exclude .env --exclude .git "$REPO_DIR"/ "$APP_DIR"/
 
-# Seed the ticket and call stores once; later deploys never overwrite them.
-[[ -f "$DATA_DIR/tickets.json" ]] || cp "$APP_DIR/data/mock/tickets.json" "$DATA_DIR/tickets.json"
-[[ -f "$DATA_DIR/calls.json" ]] || echo "[]" > "$DATA_DIR/calls.json"
-[[ -f "$DATA_DIR/incidents.json" ]] || echo "[]" > "$DATA_DIR/incidents.json"
+# Tickets and outage changes are saved in $DATA_DIR. If the files are missing the server
+# starts from the demo data in data/, so there is nothing to seed here.
 
 cat > "$APP_DIR/.env" <<EOF
 PORT=3000
@@ -73,10 +71,7 @@ HOST=127.0.0.1
 MCP_API_KEY=$API_KEY
 BOARD_PASSWORD=$BOARD_PASSWORD
 TICKET_STORE_PATH=$DATA_DIR/tickets.json
-CALL_STORE_PATH=$DATA_DIR/calls.json
-INCIDENT_STORE_PATH=$DATA_DIR/incidents.json
-CLUSTER_THRESHOLD=3
-CLUSTER_WINDOW_MIN=60
+OUTAGE_STORE_PATH=$DATA_DIR/outages.json
 EOF
 chmod 600 "$APP_DIR/.env"
 
@@ -89,7 +84,7 @@ chown -R "$SERVICE_USER":"$SERVICE_USER" "$APP_DIR" "$DATA_DIR"
 echo "==> Installing systemd service"
 cat > /etc/systemd/system/cyber-incident-mcp.service <<EOF
 [Unit]
-Description=Cyber incident MCP server
+Description=Store Service Desk MCP server
 After=network-online.target
 Wants=network-online.target
 
@@ -136,16 +131,15 @@ cat <<EOF
 
 Done. Give Caddy a minute to get the certificate, then check:
   https://$DOMAIN/health
-  https://$DOMAIN/selftest/<MCP_API_KEY>
 
 bMA MCP URL:  https://$DOMAIN/mcp/<MCP_API_KEY>
-Ticket board: https://$DOMAIN/board  (and the root of every domain you listed)
+Board:        https://$DOMAIN/board  (and the root of every domain you listed)
 Logs:         sudo journalctl -u cyber-incident-mcp -f
 Update later: sudo ./deploy/update-vps.sh   (run inside the cloned repo after git pull)
 EOF
 
 if [[ -n "$BOARD_PASSWORD" ]]; then
-  echo "The desk requires the board password you set."
+  echo "The board asks for the password you set (any username)."
 else
-  echo "The desk is open: anyone with the link can view and update tickets (demo data only)."
+  echo "The board is open: anyone with the link can view it (demo data only)."
 fi

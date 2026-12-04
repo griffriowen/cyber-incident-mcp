@@ -1,0 +1,65 @@
+[
+  {
+    "id": "DIR-FAC",
+    "team": "Facilities helpdesk",
+    "handles": "Ovens, fridges, freezers, heating, plumbing, lighting and building repairs",
+    "keywords": ["oven", "ovens", "fridge", "freezer", "walk-in", "chiller", "heating", "boiler", "plumbing", "leak", "toilet", "lights", "lighting", "door", "shutter", "roof", "building", "air con", "extractor", "dough"],
+    "contact": "01632 960101",
+    "transfer": true,
+    "speak": "That's one for our Facilities helpdesk rather than IT. I can put you through to them now, or their number is 01632 960101."
+  },
+  {
+    "id": "DIR-FRAN",
+    "team": "Your franchise group",
+    "handles": "Store operations, staffing levels, store openings and closings, and franchise business questions",
+    "keywords": ["franchise", "franchisee", "area manager", "operations manager", "opening hours", "store hours", "close early", "staffing", "store manager"],
+    "contact": "franchise_group",
+    "transfer": false,
+    "speak": "That's handled by your franchise group's operations team rather than the Service Desk."
+  },
+  {
+    "id": "DIR-PEOPLE",
+    "team": "People team",
+    "handles": "Pay, payslips, holidays, contracts, sickness and HR questions",
+    "keywords": ["pay", "payslip", "wages", "salary", "holiday", "annual leave", "contract", "sick", "sickness", "hr", "pension", "overtime"],
+    "contact": "01632 960102",
+    "transfer": false,
+    "speak": "Pay and HR questions go to the People team. You can reach them on 01632 960102, Monday to Friday, 9 till 5."
+  },
+  {
+    "id": "DIR-SUPPLY",
+    "team": "Supply Chain Centre",
+    "handles": "Food deliveries, missing or damaged stock, and ordering ingredients and packaging",
+    "keywords": ["delivery missing", "stock", "food delivery", "ingredients", "supply", "supplies", "order missing", "damaged stock", "packaging", "boxes", "dough delivery", "sauce", "cheese"],
+    "contact": "01632 960103",
+    "transfer": true,
+    "speak": "Deliveries and stock are handled by the Supply Chain Centre. I can transfer you, or their number is 01632 960103."
+  },
+  {
+    "id": "DIR-MKT",
+    "team": "Marketing team",
+    "handles": "National promotions, leaflets, signage and point of sale material",
+    "keywords": ["marketing", "leaflets", "flyers", "poster", "signage", "point of sale", "campaign", "advert", "local marketing"],
+    "contact": "marketing@example.co.uk",
+    "transfer": false,
+    "speak": "Promotions and marketing material are handled by the Marketing team. The best way to reach them is by email, at marketing at example dot co dot uk."
+  },
+  {
+    "id": "DIR-CARE",
+    "team": "Customer Care",
+    "handles": "Customer complaints, refunds, and questions from members of the public",
+    "keywords": ["customer complaint", "complaint", "refund", "customer refund", "my order", "where is my order", "late order", "cold pizza", "wrong order", "member of the public"],
+    "contact": "01632 960104",
+    "transfer": true,
+    "speak": "Customer complaints and refunds are looked after by our Customer Care team. I can put you through to them now."
+  },
+  {
+    "id": "DIR-HS",
+    "team": "Health and Safety team",
+    "handles": "Accidents, injuries, food safety incidents and environmental health visits",
+    "keywords": ["accident", "injury", "injured", "burn", "food safety", "allergen", "environmental health", "inspection", "health and safety", "fire alarm"],
+    "contact": "01632 960105",
+    "transfer": true,
+    "speak": "That needs to go to the Health and Safety team. If anyone is hurt or in danger, call 999 first. Otherwise I can put you through to Health and Safety now."
+  }
+]

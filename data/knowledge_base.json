@@ -1,0 +1,92 @@
+[
+  {
+    "id": "KB-1001",
+    "title": "Till (POS terminal) frozen or not responding",
+    "keywords": ["till", "pos", "frozen", "freeze", "not responding", "stuck", "screen frozen", "epos", "register"],
+    "steps": "First, check whether any other tills are working. If just one is frozen, hold the power button for ten seconds until it switches off, wait thirty seconds, then switch it back on. It takes about two minutes to start up. If it is still frozen after a restart, or if every till is down, call back and we'll treat it as urgent."
+  },
+  {
+    "id": "KB-1002",
+    "title": "Card payment terminal offline",
+    "keywords": ["card machine", "card terminal", "pdq", "payment terminal", "chip and pin", "contactless", "card reader", "card payments", "declined"],
+    "steps": "Check that the terminal is charged and sitting on its base. Then switch it off and on again using the red button. If it shows 'no connection', check that the store router has its lights on. While the terminal is down, take payments on another terminal or online only."
+  },
+  {
+    "id": "KB-1003",
+    "title": "Receipt printer not printing",
+    "keywords": ["receipt printer", "receipt", "printer", "not printing", "paper jam", "jammed", "paper roll", "receipts"],
+    "steps": "Open the printer lid and check the paper roll is loaded with the shiny side facing down and the paper feeding out over the cutter. Clear any torn paper, close the lid firmly until it clicks, then press the feed button once. If the light is still flashing red, switch the printer off and on."
+  },
+  {
+    "id": "KB-1004",
+    "title": "Label printer printing blank or faded labels",
+    "keywords": ["label printer", "labels", "blank labels", "faded", "box labels", "sticker"],
+    "steps": "Check the labels are loaded the right way round, with the label side facing up. Wipe the print head gently with an alcohol wipe and leave it to dry for a minute. Then hold the feed button for three seconds to calibrate the labels."
+  },
+  {
+    "id": "KB-1005",
+    "title": "Kitchen display screen blank or not showing orders",
+    "keywords": ["kitchen screen", "kitchen display", "makeline screen", "make line", "kds", "screen blank", "orders not showing", "monitor", "display"],
+    "steps": "Check that the screen and the small box behind it both have power lights on. Switch the screen off at the wall, wait ten seconds, then switch it back on. If orders still don't show after two minutes, print tickets from the till as a backup and call us back."
+  },
+  {
+    "id": "KB-1006",
+    "title": "Online orders not coming through to the store",
+    "keywords": ["online orders", "app orders", "web orders", "orders not coming through", "no online orders", "website orders", "delivery orders"],
+    "steps": "First check the store is set to open for online orders on the back office PC. Then check the internet is working by opening any website. If both look fine and orders still aren't arriving, call back straight away, because this affects trading."
+  },
+  {
+    "id": "KB-1007",
+    "title": "No internet or Wi-Fi in store",
+    "keywords": ["internet", "wifi", "wi-fi", "network", "router", "broadband", "connection", "offline", "no connection"],
+    "steps": "Find the router in the back office. Check that the power light and the internet light are on. If the internet light is off or red, switch the router off at the wall, wait one minute, then switch it back on. It can take five minutes to reconnect."
+  },
+  {
+    "id": "KB-1008",
+    "title": "Forgotten password or locked account",
+    "keywords": ["password", "locked out", "locked account", "forgot password", "reset password", "login", "log in", "sign in", "pin"],
+    "steps": "You can reset your own password from the sign-in screen using 'Forgotten password'. A code will be sent to your registered mobile. If you don't receive the code, or your account says it is locked, we'll log a ticket for the team to unlock it."
+  },
+  {
+    "id": "KB-1009",
+    "title": "Clocking in system not working",
+    "keywords": ["clock in", "clocking in", "clocking", "timesheet", "rota", "time clock", "fingerprint"],
+    "steps": "Restart the clocking in device by holding the power button for five seconds. While it is down, the shift manager should record start and finish times on paper and add them on the back office PC once it is working again."
+  },
+  {
+    "id": "KB-1010",
+    "title": "Back office PC slow or not starting",
+    "keywords": ["back office", "office pc", "computer", "pc", "slow", "won't start", "not starting", "laptop", "blue screen"],
+    "steps": "Save anything open, then restart the PC from the Start menu. If it won't switch on, check the cable at the back and the plug at the wall. If it shows a blue screen, leave it switched off and we'll log a ticket for an engineer."
+  },
+  {
+    "id": "KB-1011",
+    "title": "Driver or delivery tracking app not working",
+    "keywords": ["driver app", "tracker", "delivery tracking", "driver tracking", "gps", "driver phone", "handset"],
+    "steps": "Ask the driver to close the app fully and open it again. Then check the phone has signal and location turned on. If several drivers have the same problem at once, call back and we'll check for a wider issue."
+  },
+  {
+    "id": "KB-1012",
+    "title": "Menu or price showing wrong on the till",
+    "keywords": ["menu", "price", "wrong price", "pricing", "deal", "offer not working", "voucher", "promotion on till", "product missing"],
+    "steps": "Restart the till so it downloads the latest menu. Changes are usually sent overnight. If the price is still wrong after a restart, we'll log a ticket with the product name so the menu team can correct it."
+  },
+  {
+    "id": "KB-1013",
+    "title": "Store phone not ringing or no dial tone",
+    "keywords": ["phone", "telephone", "dial tone", "not ringing", "phone line", "calls not coming in", "handset dead"],
+    "steps": "Check the phone base has power and that the handset is charged. Then unplug the phone base for ten seconds and plug it back in. If customers still can't get through, we'll log a ticket for the telephony team."
+  },
+  {
+    "id": "KB-1014",
+    "title": "CCTV not recording or screen blank",
+    "keywords": ["cctv", "camera", "cameras", "recording", "security camera"],
+    "steps": "Check the recorder box in the back office has its power light on, then restart it at the wall. If the cameras still show no picture after five minutes, we'll log a ticket for the security systems supplier."
+  },
+  {
+    "id": "KB-1015",
+    "title": "How to log an IT issue without calling",
+    "keywords": ["log a ticket", "raise a ticket", "self service", "portal", "email the service desk", "report an issue"],
+    "steps": "For anything that isn't urgent, you can log it yourself on the self-service portal from the back office PC, or ask me now and I'll log it for you. For anything that stops the store trading, always call."
+  }
+]

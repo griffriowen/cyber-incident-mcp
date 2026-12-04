@@ -1,87 +1,42 @@
-# Deploying on a VPS
+# Deploying on the VPS
 
-Runs the Node version of the server (`src/server.ts`) behind Caddy, which provides HTTPS with a CA-signed certificate automatically. Same set-up as the First Bus MCP server.
+The scripts in `deploy/` do everything. The server runs Node behind Caddy, which provides HTTPS automatically.
 
-Example subdomain used below: `ironwatch.thhdashboard.co.uk`. Swap in your own.
+## First time on a fresh server
 
-## 1. DNS
-
-Add an **A record**: `ironwatch` pointing at the VPS IP address.
-
-## 2. Install and build (Ubuntu or Debian)
+1. Point the domain's DNS **A record** (for example `servicedesk.griffriowen.co.uk`) at the VPS IP address.
+2. On the VPS:
 
 ```bash
-# Node 22, if not already installed
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt-get install -y nodejs
-
-sudo mkdir -p /opt/cyber-incident-mcp && sudo chown $USER /opt/cyber-incident-mcp
-git clone https://github.com/griffriowen/cyber-incident-mcp.git /opt/cyber-incident-mcp
-cd /opt/cyber-incident-mcp
-npm ci
-npm run build
-
-# Port 3005 assumed free; change it if not
-cat > .env <<'EOF'
-PORT=3005
-MCP_API_KEY=<the key Griff gives you>
-EOF
-chmod 600 .env
+git clone https://github.com/griffriowen/cyber-incident-mcp.git ~/cyber-incident-mcp
+cd ~/cyber-incident-mcp
+sudo ./deploy/setup-vps.sh servicedesk.griffriowen.co.uk "$(openssl rand -hex 32)"
 ```
 
-The repo is private, so either add the VPS user as a collaborator, use a deploy key, or copy the folder over as a zip.
+Note the key it prints in the "bMA MCP URL" line. That address goes into the storm bMA.
 
-## 3. Run it as a service
+Warning: `setup-vps.sh` replaces `/etc/caddy/Caddyfile`. If the VPS already serves other sites through Caddy, add this site to the existing Caddyfile by hand instead.
 
-`/etc/systemd/system/cyber-incident-mcp.service`:
-
-```ini
-[Unit]
-Description=Ironwatch cyber incident MCP server
-After=network.target
-
-[Service]
-WorkingDirectory=/opt/cyber-incident-mcp
-ExecStart=/usr/bin/node dist/server.js
-Restart=always
-User=www-data
-
-[Install]
-WantedBy=multi-user.target
-```
+## Updating a server that already runs this (including the old Ironwatch install)
 
 ```bash
-sudo chown -R www-data /opt/cyber-incident-mcp/data
-sudo systemctl daemon-reload
-sudo systemctl enable --now cyber-incident-mcp
-curl -s localhost:3005/health   # {"status":"ok"}
+cd ~/cyber-incident-mcp
+git pull
+sudo ./deploy/update-vps.sh
 ```
 
-## 4. HTTPS with Caddy
+The first update after the switch from Ironwatch clears the old cyber tickets. The API key in `/opt/cyber-incident-mcp/.env` stays the same, so the bMA address does not change.
 
-If Caddy already serves the First Bus site, just add this block to the existing `/etc/caddy/Caddyfile`:
+## Before each demo
 
-```
-ironwatch.thhdashboard.co.uk {
-    reverse_proxy localhost:3005
-}
-```
+Press **Reset demo** on the board, or run `sudo ./deploy/reset-demo-data.sh`.
+
+## Logs
 
 ```bash
-sudo systemctl reload caddy
+sudo journalctl -u cyber-incident-mcp -f
 ```
 
-If the box uses nginx instead, proxy `ironwatch.thhdashboard.co.uk` to `http://localhost:3005` and add a certificate with certbot, as the First Bus site does.
+Every tool call the bMA makes shows here with the details it sent. This is the first place to look if the bMA misbehaves.
 
-## 5. Check it
-
-- `https://ironwatch.thhdashboard.co.uk/health` returns `{"status":"ok"}`
-- `https://ironwatch.thhdashboard.co.uk/selftest/<key>` returns `"passed": true`
-
-bMA MCP URL: `https://ironwatch.thhdashboard.co.uk/mcp/<key>`
-
-## Day to day
-
-- Logs (every request and tool call, key masked): `sudo journalctl -u cyber-incident-mcp -f`
-- Update after a code change: `cd /opt/cyber-incident-mcp && git pull && npm ci && npm run build && sudo systemctl restart cyber-incident-mcp`
-- Reset demo tickets: `git checkout data/mock/tickets.json && echo '[]' > data/mock/calls.json && sudo systemctl restart cyber-incident-mcp`
+The install folders are still called `cyber-incident-mcp` so that existing servers update in place.

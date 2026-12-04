@@ -1,0 +1,26 @@
+[
+  {
+    "id": "OUT-2101",
+    "title": "Card payments failing on payment terminals",
+    "systems": ["card", "card machine", "card terminal", "card payments", "payment terminal", "pdq", "contactless", "chip and pin", "declined", "payments"],
+    "scope": ["South West Franchise Group", "South East Franchise Group", "London Franchise Group"],
+    "scope_label": "stores in the South West, South East and London",
+    "active": true,
+    "message": "We're aware that card payments are failing on payment terminals at some stores in the South West, South East and London. Our payments provider is working on a fix.",
+    "workaround": "In the meantime, please encourage customers to pay online in the app, or take cash where you can.",
+    "eta": "We expect an update by 6pm today.",
+    "affected_stores": []
+  },
+  {
+    "id": "OUT-2102",
+    "title": "Online orders delayed reaching store screens",
+    "systems": ["online orders", "app orders", "web orders", "orders not coming through", "online", "website orders", "kitchen screen", "orders not showing", "delivery orders"],
+    "scope": ["all"],
+    "scope_label": "all stores",
+    "active": false,
+    "message": "We're aware that online orders are taking up to ten minutes to reach store screens across all stores. Our digital team is working on it now.",
+    "workaround": "Please keep the till's online order list open and refresh it every few minutes, so no orders are missed.",
+    "eta": "We expect it to be fixed within the hour.",
+    "affected_stores": []
+  }
+]

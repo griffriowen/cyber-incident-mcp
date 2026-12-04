@@ -1,0 +1,22 @@
+[
+  {
+    "ticket_id": 104230,
+    "call_id": "SEED-1",
+    "created_at": "2026-12-03T09:12:00.000Z",
+    "updated_at": "2026-12-03T09:12:00.000Z",
+    "store_number": "28680",
+    "store_name": "Bracknell",
+    "franchise_group": "South East Franchise Group",
+    "caller_name": "Sam",
+    "summary": "Receipt printer on till 2 not printing",
+    "details": "Receipt printer on till 2 flashing red after paper change. Lid cleaned and reloaded, still not printing.",
+    "category": "Printers",
+    "priority": "P3",
+    "can_trade": true,
+    "team": "Service Desk",
+    "status": "New",
+    "source": "Phone (virtual agent)",
+    "outage_id": null,
+    "transfer": false
+  }
+]

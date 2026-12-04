@@ -1,72 +1,63 @@
-# Cyber Incident MCP Server (ComXo demo)
+# Store Service Desk MCP server (Domino's demo)
 
-Mock security ticketing backend for the storm bMA cyber incident line. The bMA calls these tools mid-conversation over MCP; FLOW calls one REST endpoint after the bMA finishes to populate the CKS record.
+Demo backend for a storm bMA voice agent answering a store Service Desk line. The bMA calls three tools during the call. A live board shows tickets appearing, with switches to start and end service outages.
 
-## Run it
+Everything here is demo data. Tickets are stored on this server, shaped like service desk tickets, and are **not** sent to Halo. A real Halo integration would come at POC stage.
 
-```bash
-npm install
-cp .env.example .env      # then set MCP_API_KEY to a real random token
-npm run dev               # or: npm run build && npm start
-npm test                  # in a second terminal, exercises every tool
-```
+## The three tools
 
-## Endpoints
-
-| Path | Caller | Purpose |
+| Tool | When the bMA calls it | What it returns |
 |---|---|---|
-| `POST /mcp` | bMA | MCP endpoint (Streamable HTTP, stateless). Bearer token in the Authorization header. |
-| `POST /mcp/<MCP_API_KEY>` | bMA | Same endpoint with the token in the URL, for when only a URL can be configured. |
-| `POST /api/ticket/by-call` | FLOW REST API cell | Body `{ "call_id": "<@ID>" }`. Returns flat ticket fields plus `agent_assist_text`. |
-| `GET /health` | Anyone | Liveness check, no auth. |
+| `find_store` | As soon as the caller names their store | The store, franchise group, open tickets, and any **live outage** at that store (read out to the caller) |
+| `get_help` | "How do I" questions, simple faults, or anything that may belong to another team | `knowledge`: steps to read out. `redirect`: the team that handles it, and whether to transfer. `none`: offer a ticket |
+| `log_ticket` | Once the store and issue are known. Always ask "can the store still trade?" | Ticket number (spelt out for speech). `transfer_to_agent: true` if the store can't trade. Links to a live outage automatically |
 
-## MCP tools
+Every input is a plain string. Every reply has a `speak` field: a ready-made sentence for the bMA to say.
 
-| Tool | When the bMA should call it |
-|---|---|
-| `identify_caller` | Start of the call, to greet by name and spot open tickets |
-| `check_known_incidents` | Once the issue is roughly understood, before raising a ticket |
-| `create_ticket` | Once name, category, affected system and description are known. Pass `call_id` (@ID) so FLOW can find the ticket afterwards |
-| `get_ticket_status` | Caller ringing back about an existing ticket (by reference, or name and organisation) |
-| `add_ticket_update` | Caller ringing back with new information; adds it to the ticket for the handler |
-| `log_call` | Once before every handover; include `ticket_ref` so the call shows on the ticket |
+### How the tickets are prioritised
 
-The MCP only knows what Aggie captures on the call. It cannot read storm (no CLI, DDI or call ID). `call_id` is optional everywhere: the server makes its own (`AGG-...`) and ignores unfilled placeholders such as `{call_id}`.
+- **P1**, transfer now: the store can't trade (`can_trade: "no"`, or the issue says something like "all tills down" or "can't take orders").
+- **P2**: matches a live outage at that store. The store is added to the outage on the board.
+- **P3**: everything else.
 
-Every tool returns a `speak` field: a ready-made sentence the bMA can say. Ticket references come back spelt out (`S E C 2 4 0 9 8 2`) so text to speech reads them clearly. Errors come back as `{ "error": true, "code", "message" }` rather than throwing.
+If the bMA calls `log_ticket` twice for the same thing within three minutes, the second call returns the first ticket instead of creating a duplicate.
 
-`create_ticket` sets severity automatically (ransomware and data breach P1, account compromise and malware P2, phishing P3, and so on), bumps critical-tier customers up one level, and returns `transfer_to_agent: true` for P1.
+## Demo data (`data/`)
 
-## Mock data (`data/mock/`)
+- `stores.json`: 208 stores, one for each UK town and city over 50,000 people (ONS 2021 built-up areas for England and Wales, NRS 2020 settlements for Scotland, NISRA 2021 for Northern Ireland), plus Swindon Old Town. Store numbers and franchise groups are **made up** for the demo. Any store name not on the list is still accepted.
+- `knowledge_base.json`: 15 sample IT articles (tills, card terminals, printers, kitchen screens, Wi-Fi, passwords and so on).
+- `directory.json`: 7 teams outside the Service Desk (Facilities, franchise group, People, Supply Chain, Marketing, Customer Care, Health and Safety). Phone numbers are Ofcom drama numbers.
+- `outages.json`: card payments failing (on at the start, South West, South East and London) and online orders delayed (off, all stores).
+- `tickets.seed.json`: one existing ticket for Bracknell.
 
-- `mock_customers.json`: three callers on Ofcom drama numbers (07700 900101 and 900103; James uses 07590 412370)
-- `known_incidents.json`: an active Microsoft 365 phishing campaign and a VPN outage
-- `tickets.json`: one existing ticket (SEC-240981) for the call-back scenario. New tickets are appended here; reset it before each demo.
+To use Domino's real data later, replace these files with theirs in the same format.
 
 ## Demo scenarios
 
-1. **Ransomware (P1, warm transfer):** call from 07700 900103 (Priya, critical tier). Files renamed, ransom note. Ticket raised at P1, containment advice given, transferred to analyst.
-2. **Phishing (known incident):** call from 07700 900101. Clicked a link and entered a password on a Microsoft login page. bMA recognises the live campaign, links the ticket to MI-2026-0417.
-3. **Call-back:** call from 07590 412370 (James). bMA spots open ticket SEC-240981 and gives a status update.
+1. **Store can't trade:** "Swindon Old Town, all our tills are frozen and we can't take orders." P1, transferred.
+2. **Ticket logged:** "Leeds, the receipt printer is jammed." P3, ticket number read back.
+3. **How do I:** "How do I reset the kitchen screen?" Steps read out.
+4. **Wrong team:** "Our oven isn't heating up." Sent to Facilities. "Can we change our opening hours?" Sent to the franchise group.
+5. **Outage:** call from Bristol, card machine declining. Linked to the card outage. Or press **Start outage** on online orders, then call from any store.
 
-## Hosting (Render example)
+## Addresses
 
-1. Push this folder to a GitHub repo.
-2. In Render, create a Web Service from the repo.
-3. Build command `npm install && npm run build`, start command `npm start`.
-4. Add environment variable `MCP_API_KEY` (a long random string).
-5. Give the bMA `https://<your-service>.onrender.com/mcp/<MCP_API_KEY>`.
+| Path | For |
+|---|---|
+| `POST /mcp/<MCP_API_KEY>` | The bMA. (Or `POST /mcp` with `Authorization: Bearer <key>`.) |
+| `/board` | The board to show on screen. Asks for a password only if `BOARD_PASSWORD` is set. |
+| `POST /api/ticket/by-call/<key>` | Optional, for storm FLOW. Body `{ "call_id": "..." }`. Returns the call's ticket as flat fields for the agent screen pop. |
+| `GET /health` | Quick check that the server is up. |
 
-The filesystem resets on redeploy, which conveniently resets the mock tickets.
-
-## Checking everything works
+## Run it locally
 
 ```bash
-npx tsx scripts/full-check.mts https://mcp.griffriowen.co.uk <MCP_API_KEY>          # read-only, safe on a live server
-npx tsx scripts/full-check.mts https://mcp.griffriowen.co.uk <MCP_API_KEY> --write  # full suite; reset demo data afterwards
+npm install
+cp .env.example .env      # set MCP_API_KEY
+npm run dev
+npm test                  # second terminal: runs every scenario over MCP
 ```
 
-## Before going live
+To test the live server: `MCP_URL=https://<domain>/mcp/<key> npm test`
 
-- Serve over HTTPS with a CA-signed certificate (required for FLOW's REST API action cell; assume the bMA needs the same).
-- Confirm how the bMA is configured to connect to an MCP server (URL, transport and auth header support). Not yet verified.
+Hosting is covered in `DEPLOY-VPS.md`.

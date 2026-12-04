@@ -1,5 +1,4 @@
 node_modules
 dist
 .env
-data/mock/auto_incidents.json
-data/mock/calls.json
+data/runtime/

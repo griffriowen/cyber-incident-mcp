@@ -1,14 +1,14 @@
 {
-  "name": "cyber-incident-mcp",
-  "version": "0.1.0",
-  "description": "Mock cyber incident ticketing MCP server for the ComXo bMA demo",
+  "name": "service-desk-mcp",
+  "version": "1.0.0",
+  "description": "Store Service Desk MCP server for the storm bMA voice agent (Domino's demo)",
   "type": "module",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "tsx scripts/test-client.ts"
+    "test": "tsx scripts/test.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

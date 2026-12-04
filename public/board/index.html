@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Store Service Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --steel: #dfe3e8;
+    --rail: #9aa4af;
+    --paper: #fffefa;
+    --ink: #1b2430;
+    --muted: #5b6673;
+    --p1: #c8102e;
+    --p2: #b7791f;
+    --p3: #3f5f7f;
+    --live: #c8102e;
+    --calm: #2f6f4f;
+    --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --body: "Source Sans 3", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--steel); color: var(--ink); font: 400 16px/1.45 var(--body); }
+  header { display: flex; align-items: baseline; gap: 1.5rem; flex-wrap: wrap; padding: 1.25rem 2rem 0.5rem; }
+  h1 { font: 700 2.4rem/1 var(--cond); margin: 0; letter-spacing: 0.01em; }
+  .counts { color: var(--muted); font-size: 1rem; }
+  .counts strong { color: var(--ink); font: 600 1.25rem var(--cond); }
+  .spacer { flex: 1; }
+  button { font: 600 1rem var(--cond); letter-spacing: 0.02em; cursor: pointer; border-radius: 4px; padding: 0.45rem 0.9rem; border: 2px solid var(--ink); background: transparent; color: var(--ink); }
+  button:hover { background: var(--ink); color: var(--paper); }
+  button:focus-visible, select:focus-visible { outline: 3px solid var(--p2); outline-offset: 2px; }
+
+  /* Outages: a strip of switches across the top. */
+  .outages { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; padding: 0.75rem 2rem 1.25rem; }
+  .outage { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; padding: 0.9rem 1rem; background: #eef1f4; border-left: 6px solid var(--rail); }
+  .outage.on { border-left-color: var(--live); background: #fbeff1; }
+  .outage h2 { font: 600 1.3rem/1.15 var(--cond); margin: 0; }
+  .outage p { margin: 0; color: var(--muted); font-size: 0.95rem; grid-column: 1; }
+  .outage .affected { color: var(--ink); font-weight: 600; }
+  .switch { grid-row: 1 / span 3; grid-column: 2; align-self: center; min-width: 7.5rem; }
+  .outage.on .switch { background: var(--live); border-color: var(--live); color: #fff; }
+
+  /* The rail: tickets hang like order slips. */
+  .rail { position: relative; margin: 0 2rem; padding-top: 22px; }
+  .rail::before { content: ""; position: absolute; left: -1rem; right: -1rem; top: 0; height: 12px; border-radius: 6px;
+    background: linear-gradient(#c3cad2, #8d97a2); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15); }
+  .slips { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; align-items: start; padding-bottom: 3rem; }
+  .slip { position: relative; background: var(--paper); padding: 1.1rem 1.1rem 1rem; border-top: 8px solid var(--p3);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.08), 0 6px 14px -8px rgba(27,36,48,0.35);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 95% 100%, 90% calc(100% - 8px), 85% 100%, 80% calc(100% - 8px), 75% 100%, 70% calc(100% - 8px), 65% 100%, 60% calc(100% - 8px), 55% 100%, 50% calc(100% - 8px), 45% 100%, 40% calc(100% - 8px), 35% 100%, 30% calc(100% - 8px), 25% 100%, 20% calc(100% - 8px), 15% 100%, 10% calc(100% - 8px), 5% 100%, 0 calc(100% - 8px)); }
+  .slip.P1 { border-top-color: var(--p1); }
+  .slip.P2 { border-top-color: var(--p2); }
+  .slip.resolved { opacity: 0.55; }
+  .slip.fresh { animation: drop 0.7s cubic-bezier(.2,.9,.3,1.2); }
+  @keyframes drop { from { transform: translateY(-40px) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .slip.fresh { animation: none; } }
+  .num { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+  .num b { font: 700 1.9rem/1 var(--cond); letter-spacing: 0.02em; }
+  .pri { font: 700 1.1rem var(--cond); padding: 0.05rem 0.45rem; border-radius: 3px; color: #fff; background: var(--p3); }
+  .P1 .pri { background: var(--p1); }
+  .P2 .pri { background: var(--p2); }
+  .store { font: 600 1.25rem/1.2 var(--cond); margin: 0.6rem 0 0.1rem; }
+  .meta { color: var(--muted); font-size: 0.9rem; }
+  .summary { margin: 0.6rem 0; }
+  .flag { display: block; margin-top: 0.4rem; font-weight: 600; font-size: 0.92rem; }
+  .flag.trade { color: var(--p1); }
+  .flag.linked { color: var(--p2); }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.75rem; padding-top: 0.6rem; border-top: 1px dashed #c9ced4; font-size: 0.9rem; color: var(--muted); }
+  select { font: 600 0.95rem var(--body); padding: 0.2rem 0.3rem; border: 1px solid var(--rail); border-radius: 3px; background: #fff; color: var(--ink); }
+  .empty { padding: 3rem 0; color: var(--muted); font-size: 1.1rem; }
+  @media (max-width: 600px) { header, .outages { padding-left: 1rem; padding-right: 1rem; } .rail { margin: 0 1rem; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Store Service Desk</h1>
+  <span class="counts" id="counts"></span>
+  <span class="spacer"></span>
+  <button id="reset" type="button">Reset demo</button>
+</header>
+<section class="outages" id="outages" aria-label="Live service outages"></section>
+<main class="rail"><div class="slips" id="slips" aria-live="polite"></div></main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const time = (iso) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+  let version = 0, seen = null;
+
+  async function post(url, body) {
+    await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    load(true);
+  }
+
+  function draw(state) {
+    const open = state.tickets.filter((t) => t.status !== "Resolved");
+    const urgent = open.filter((t) => t.priority === "P1").length;
+    $("counts").innerHTML = `<strong>${open.length}</strong> open &nbsp; <strong>${urgent}</strong> urgent &nbsp; <strong>${state.outages.filter((o) => o.active).length}</strong> live outages`;
+
+    $("outages").innerHTML = state.outages.map((o) => `
+      <article class="outage ${o.active ? "on" : ""}">
+        <h2>${esc(o.title)}</h2>
+        <p>${o.active ? "Live for " : "Off. Would affect "}${esc(o.scope_label)}</p>
+        <p class="affected">${o.affected_stores.length ? `${o.affected_stores.length} store${o.affected_stores.length > 1 ? "s" : ""} reported: ${esc(o.affected_stores.map((s) => s.store_name).join(", "))}` : "No stores reported yet"}</p>
+        <button class="switch" type="button" data-outage="${esc(o.id)}" data-active="${o.active}">${o.active ? "Live: end it" : "Start outage"}</button>
+      </article>`).join("");
+
+    const ids = new Set(state.tickets.map((t) => t.ticket_id));
+    $("slips").innerHTML = state.tickets.length ? state.tickets.map((t) => `
+      <article class="slip ${t.priority} ${t.status === "Resolved" ? "resolved" : ""} ${seen && !seen.has(t.ticket_id) ? "fresh" : ""}">
+        <div class="num"><b>${t.ticket_id}</b><span class="pri">${t.priority}</span></div>
+        <div class="store">${esc(t.store_name)}</div>
+        <div class="meta">${esc(t.store_number ? `Store ${t.store_number}, ` : "")}${esc(t.franchise_group || "Store not on list")}</div>
+        <p class="summary">${esc(t.summary)}</p>
+        <div class="meta">${esc(t.category)}, sent to ${esc(t.team)}${t.caller_name ? `, caller ${esc(t.caller_name)}` : ""}</div>
+        ${t.can_trade ? "" : `<span class="flag trade">Store can't trade. Transferred to an agent</span>`}
+        ${t.outage_id ? `<span class="flag linked">Linked to outage ${esc(t.outage_id)}</span>`: ""}
+        <div class="foot"><span>${time(t.created_at)}, ${esc(t.source)}</span>
+          <select data-ticket="${t.ticket_id}" aria-label="Status of ticket ${t.ticket_id}">
+            ${["New", "In progress", "Resolved"].map((s) => `<option${s === t.status ? " selected" : ""}>${s}</option>`).join("")}
+          </select></div>
+      </article>`).join("") : `<p class="empty">No tickets yet. Call the virtual agent and they'll appear here.</p>`;
+    seen = ids;
+  }
+
+  async function load(force) {
+    try {
+      const res = await fetch("/board/api/state", { cache: "no-store" });
+      const state = await res.json();
+      if (force || state.version !== version) { version = state.version; draw(state); }
+    } catch (e) { /* try again on the next tick */ }
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-outage]");
+    if (b) post(`/board/api/outage/${b.dataset.outage}`, { active: b.dataset.active !== "true" });
+  });
+  document.addEventListener("change", (e) => {
+    const s = e.target.closest("[data-ticket]");
+    if (s) post(`/board/api/ticket/${s.dataset.ticket}`, { status: s.value });
+  });
+  $("reset").addEventListener("click", () => {
+    if (confirm("Clear all new tickets and put the outages back to the start?")) { seen = null; post("/board/api/reset"); }
+  });
+  load(true);
+  setInterval(load, 2000);
+</script>
+</body>
+</html>

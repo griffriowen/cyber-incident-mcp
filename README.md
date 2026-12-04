@@ -60,4 +60,4 @@ npm test                  # second terminal: runs every scenario over MCP
 
 To test the live server: `MCP_URL=https://<domain>/mcp/<key> npm test`
 
-Hosting is covered in `DEPLOY-VPS.md`.
+Hosting is covered in `DEPLOY-VPS.md`. The voice agent instructions to paste into the storm bMA are in `docs/bma-instructions.md`.
